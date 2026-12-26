@@ -1,0 +1,13 @@
+fastapi[standard]
+google-genai
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+python-multipart
+pymupdf
+pillow
+python-jose
+pwdlib
+python-dotenv
+pytest
+httpx

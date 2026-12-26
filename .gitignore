@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+
+# Databases and uploads
+*.db
+*.sqlite3
+uploads/
+storage/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
