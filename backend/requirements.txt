@@ -11,3 +11,4 @@ python-dotenv
 pytest
 httpx
 pwdlib[argon2]
+argon2-cffi
