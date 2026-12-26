@@ -11,3 +11,4 @@ pwdlib
 python-dotenv
 pytest
 httpx
+pwdlib[argon2]
