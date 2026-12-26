@@ -73,19 +73,21 @@ class User(Base):
         nullable=False
     )
 
+    
     is_platform_admin: Mapped[bool] = mapped_column(
         Boolean,
         default=False,
-        server_default=text("0"),
+        server_default=text("false"),
         nullable=False
     )
 
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
-        server_default=text("1"),
+        server_default=text("true"),
         nullable=False
     )
+
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
