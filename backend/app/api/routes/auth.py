@@ -1,7 +1,9 @@
 
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -24,13 +26,21 @@ from app.schemas.auth import (
     HospitalRegistrationResponse,
     PatientCredentialRequest,
     DepartmentHeadCreateRequest,
-    CurrentUserResponse
+    CurrentUserResponse,
+    PatientSignupRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest
 )
 
 router = APIRouter(
     prefix="/api/auth",
     tags=["Authentication"]
 )
+
+# Prototype-only password reset storage.
+# Tokens are lost when the backend restarts.
+RESET_TOKEN_EXPIRY_MINUTES = 15
+reset_tokens = {}
 
 
 # -----------------------------------------
@@ -56,6 +66,75 @@ def require_approved_hospital(user: User):
             status_code=403,
             detail="An approved hospital administrator account is required."
         )
+
+
+def normalize_phone(value: str) -> str:
+    return "".join(character for character in value if character.isdigit())
+
+
+def find_patient_login_user(identifier: str, db: Session):
+    patient_users = (
+        db.query(User)
+        .join(Patient, User.patient_id == Patient.id)
+        .filter(User.role == "patient")
+        .all()
+    )
+
+    normalized_identifier = normalize_phone(identifier)
+
+    # First, search by mobile number.
+    if normalized_identifier:
+        phone_matches = [
+            user for user in patient_users
+            if user.patient_id
+            and normalize_phone(
+                db.query(Patient.contact_number)
+                .filter(Patient.id == user.patient_id)
+                .scalar() or ""
+            ) == normalized_identifier
+        ]
+
+        if len(phone_matches) == 1:
+            return phone_matches[0]
+
+        if len(phone_matches) > 1:
+            raise HTTPException(
+                status_code=400,
+                detail="Multiple accounts match this mobile number. Contact your hospital."
+            )
+
+    # Then search by patient name.
+    name_matches = (
+        db.query(User)
+        .join(Patient, User.patient_id == Patient.id)
+        .filter(
+            User.role == "patient",
+            func.lower(Patient.name) == identifier.strip().lower()
+        )
+        .all()
+    )
+
+    if len(name_matches) == 1:
+        return name_matches[0]
+
+    if len(name_matches) > 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Multiple patients have this name. Please use your email or mobile number."
+        )
+
+    return None
+
+
+def find_account(identifier: str, db: Session):
+    identifier = identifier.strip()
+
+    if "@" in identifier:
+        return db.query(User).filter(
+            User.email == identifier.lower()
+        ).first()
+
+    return find_patient_login_user(identifier, db)
 
 
 # -----------------------------------------
@@ -248,7 +327,6 @@ def create_department_head(
     require_approved_hospital(current_user)
 
     email = str(request.email).strip().lower()
-    password = request.password
     department = request.department_name.strip()
 
     if db.query(User).filter(User.email == email).first():
@@ -259,7 +337,7 @@ def create_department_head(
 
     head = User(
         email=email,
-        password_hash=hash_password(password),
+        password_hash=hash_password(request.password),
         role="department_head",
         hospital_name=current_user.hospital_name,
         department_name=department,
@@ -283,6 +361,86 @@ def create_department_head(
 
 
 # -----------------------------------------
+# PATIENT SIGNUP
+# -----------------------------------------
+
+@router.post("/patient-signup", status_code=201)
+def patient_signup(
+    request: PatientSignupRequest,
+    db: Session = Depends(get_db)
+):
+    email = str(request.email).strip().lower()
+    phone = normalize_phone(request.contact_number)
+
+    if not phone:
+        raise HTTPException(
+            status_code=400,
+            detail="Enter a valid mobile number."
+        )
+
+    if db.query(User).filter(User.email == email).first():
+        raise HTTPException(
+            status_code=409,
+            detail="This email is already registered."
+        )
+
+    patients = db.query(Patient).filter(
+        func.lower(Patient.name) == request.name.strip().lower()
+    ).all()
+
+    matching_patients = [
+        patient for patient in patients
+        if normalize_phone(patient.contact_number or "") == phone
+    ]
+
+    if len(matching_patients) == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="No matching patient record found. Contact your hospital."
+        )
+
+    if len(matching_patients) > 1:
+        raise HTTPException(
+            status_code=409,
+            detail="Multiple patient records match. Contact your hospital."
+        )
+
+    patient = matching_patients[0]
+
+    existing_account = db.query(User).filter(
+        User.patient_id == patient.id
+    ).first()
+
+    if existing_account:
+        raise HTTPException(
+            status_code=409,
+            detail="This patient already has a login account."
+        )
+
+    user = User(
+        email=email,
+        password_hash=hash_password(request.password),
+        role="patient",
+        patient_id=patient.id,
+        hospital_name=patient.hospital_name,
+        approval_status="approved",
+        is_platform_admin=False,
+        is_active=True
+    )
+
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    return {
+        "message": "Patient account created successfully.",
+        "user_id": user.id,
+        "patient_name": patient.name,
+        "role": user.role
+    }
+
+
+# -----------------------------------------
 # LOGIN
 # -----------------------------------------
 
@@ -298,10 +456,7 @@ def login(
             User.email == identifier.lower()
         ).first()
     else:
-        user = db.query(User).filter(
-            User.patient_id == identifier,
-            User.role == "patient"
-        ).first()
+        user = find_patient_login_user(identifier, db)
 
     if (
         not user
@@ -407,6 +562,88 @@ def create_patient_credentials(
         "message": "Patient login credentials created successfully.",
         "patient_id": patient.id,
         "patient_name": patient.name
+    }
+
+
+# -----------------------------------------
+# FORGOT PASSWORD - PROTOTYPE
+# -----------------------------------------
+
+@router.post("/forgot-password")
+def forgot_password(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    user = find_account(request.identifier, db)
+
+    if not user or not user.is_active:
+        return {
+            "message": "If the account exists, a reset token has been generated.",
+            "reset_token": None
+        }
+
+    token = secrets.token_urlsafe(32)
+
+    reset_tokens[token] = {
+        "user_id": user.id,
+        "expires_at": datetime.now(timezone.utc)
+        + timedelta(minutes=RESET_TOKEN_EXPIRY_MINUTES)
+    }
+
+    # Prototype only: normally this token must be emailed.
+    return {
+        "message": "Prototype reset token generated. Email delivery is not configured.",
+        "reset_token": token,
+        "expires_in_minutes": RESET_TOKEN_EXPIRY_MINUTES
+    }
+
+
+# -----------------------------------------
+# RESET PASSWORD - PROTOTYPE
+# -----------------------------------------
+
+@router.post("/reset-password")
+def reset_password(
+    request: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    token_data = reset_tokens.get(request.token)
+
+    if not token_data:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired reset token."
+        )
+
+    if datetime.now(timezone.utc) >= token_data["expires_at"]:
+        reset_tokens.pop(request.token, None)
+
+        raise HTTPException(
+            status_code=400,
+            detail="Reset token has expired. Request a new one."
+        )
+
+    user = db.query(User).filter(
+        User.id == token_data["user_id"]
+    ).first()
+
+    if not user or not user.is_active:
+        reset_tokens.pop(request.token, None)
+
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to reset this account."
+        )
+
+    user.password_hash = hash_password(request.new_password)
+
+    db.commit()
+
+    # Single-use token.
+    reset_tokens.pop(request.token, None)
+
+    return {
+        "message": "Password reset successfully."
     }
 
 

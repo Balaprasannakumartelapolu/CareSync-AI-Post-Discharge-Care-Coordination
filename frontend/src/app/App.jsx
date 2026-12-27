@@ -12,6 +12,7 @@ import Diagnostics from '../pages/Diagnostics'
 import Reminders from '../pages/Reminders'
 import AgentActivity from '../pages/AgentActivity'
 import Reports from '../pages/Reports'
+import PatientPortal from '../pages/PatientPortal'
 
 import { api, API_BASE_URL, getAuthToken, clearAuthToken } from '../services/api'
 import Login from '../pages/Login'
@@ -908,26 +909,10 @@ export default function App() {
 
   if (user.role === 'patient') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f5f8fb] p-5">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <HeartPulse size={38} className="mx-auto text-teal-700" />
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
-            Patient Portal
-          </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Welcome, {user.patient_name || 'Patient'}.
-          </p>
-          <p className="mt-3 text-xs text-slate-400">
-            Your patient dashboard will be connected in the next step.
-          </p>
-          <button
-            onClick={handleLogout}
-            className="mt-6 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
-          >
-            Sign out
-          </button>
-        </div>
-      </div>
+      <PatientPortal
+        user={user}
+        onLogout={handleLogout}
+      />
     )
   }
 

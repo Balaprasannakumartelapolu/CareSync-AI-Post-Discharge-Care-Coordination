@@ -1,11 +1,14 @@
 
-const API_BASE_URL =
+const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+).replace(/\/+$/, '')
 
 const TOKEN_KEY = 'caresync_access_token'
 
 export function setAuthToken(token) {
-  sessionStorage.setItem(TOKEN_KEY, token)
+  if (token) {
+    sessionStorage.setItem(TOKEN_KEY, token)
+  }
 }
 
 export function getAuthToken() {
@@ -20,25 +23,47 @@ async function request(endpoint, options = {}) {
   const token = getAuthToken()
 
   const headers = {
-    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  })
+  let response
 
-  const data = await response.json().catch(() => null)
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    })
+  } catch {
+    throw new Error(
+      'Cannot connect to CareSync server. Check your internet connection or backend deployment.'
+    )
+  }
+
+  const contentType = response.headers.get('content-type') || ''
+  const data = contentType.includes('application/json')
+    ? await response.json().catch(() => null)
+    : await response.text().catch(() => '')
 
   if (!response.ok) {
+    if (response.status === 401) {
+      clearAuthToken()
+      window.dispatchEvent(new Event('caresync:unauthorized'))
+    }
+
+    const detail =
+      data?.detail ||
+      data?.message ||
+      (typeof data === 'string' ? data : null)
+
     throw new Error(
-      data?.detail
-        ? typeof data.detail === 'string'
-          ? data.detail
-          : JSON.stringify(data.detail)
-        : `Request failed with status ${response.status}`
+      typeof detail === 'string'
+        ? detail
+        : detail
+          ? JSON.stringify(detail)
+          : `Request failed (${response.status})`
     )
   }
 

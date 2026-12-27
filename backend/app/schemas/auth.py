@@ -61,3 +61,19 @@ class CurrentUserResponse(BaseModel):
     hospital_name: str | None = None
     department_name: str | None = None
     is_platform_admin: bool = False
+
+
+class PatientSignupRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=150)
+    contact_number: str = Field(min_length=10, max_length=20)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class ForgotPasswordRequest(BaseModel):
+    identifier: str = Field(min_length=1, max_length=255)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=1)
+    new_password: str = Field(min_length=8, max_length=128)
