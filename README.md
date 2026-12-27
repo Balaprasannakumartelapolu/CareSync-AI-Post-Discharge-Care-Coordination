@@ -64,30 +64,25 @@ CareSync uses specialized agents coordinated through a central workflow.
 
 ## Application Screenshots
 
-### Hospital Dashboard
-Overview of patient records, care workflows, appointments, and agent activity.
+### 1. Dashboard
+The dashboard provides a high-level view of registered patients, care workflows, recent agent activity, and coordination status.
 
-![CareSync dashboard](assets/dashboard.jpg)
+![CareSync Medical dashboard](assets/dashboard.webp)
 
-### Discharge Analysis and Care Plan
-Discharge information is converted into reviewable follow-up tasks.
+### 2. Discharge Analysis
+Care teams select a patient and submit discharge instructions to generate a structured follow-up workflow.
 
-![Generated care plan](assets/workflow.jpg)
+![CareSync Medical discharge analysis](assets/discharge-analysis.webp)
 
-### Human Approval
-Authorized staff review the proposed care plan before approved tasks are processed.
+### 3. Agent Activity
+The activity page records agent operations, execution statuses, and details for workflow monitoring.
 
-![Human approvals](assets/approvals.jpg)
+![CareSync Medical agent activity](assets/agent-activity.webp)
 
-### Agent Activity
-Recorded agent operations and their execution status are available for monitoring.
+### 4. Patient Reports
+Patient reports summarize workflow status, care-task progress, and agent execution outcomes.
 
-![Agent activity](assets/agent-activity.jpg)
-
-### Patient Report
-A consolidated view of workflow progress, care-task status, and agent operations.
-
-![Patient report](assets/reports.jpg)
+![CareSync Medical patient reports](assets/reports.webp)
 
 ## Technology Stack
 
