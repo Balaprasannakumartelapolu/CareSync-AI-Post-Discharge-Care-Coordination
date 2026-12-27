@@ -146,6 +146,33 @@ Frontend: `http://localhost:5173`
 
 The backend is hosted on a free Render instance and may take additional time to respond after a period of inactivity.
 
+
+## Demo Login Credentials
+
+Use the following demo accounts to explore CareSync Medical.
+
+### Hospital Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Demo Hospital | `demo@cityhospital.com` | DemoHospital@2026 |
+| Hospital User | `balu@gmail.com` | 123456789012 |
+
+### Patient Account
+
+| Role | Email | Password |
+|---|---|---|
+| Test Patient | `testpatient@example.com` | PatientTest@2026 |
+
+### Administrator Account
+
+Administrator access is reserved for authorized platform management. Credentials are not publicly shared.
+
+**Application:** https://caresync-medical-frontend.onrender.com/
+
+**Note:** Please use synthetic patient data when exploring the application. Do not enter real patient or confidential medical information.
+
+
 ## Repository Structure
 
 ```text
