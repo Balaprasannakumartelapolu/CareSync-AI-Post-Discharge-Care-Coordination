@@ -65,6 +65,7 @@ def analyze_discharge(
         )
 
         db.add(workflow)
+        db.flush()
 
         for task in result["care_plan"].get("tasks", []):
             db.add(
