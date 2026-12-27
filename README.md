@@ -1,128 +1,156 @@
 # CareSync Medical
-### AI-Powered Post-Discharge Care Coordination Platform
 
-**CareSync Medical** is an AI-powered healthcare coordination platform that uses multiple specialized AI agents to streamline patient care after hospital discharge.
+**AI-assisted post-discharge care coordination with human oversight.**
 
-## Problem Statement
+CareSync Medical helps hospital teams manage the transition from hospital to home. It converts discharge instructions into structured follow-up tasks, coordinates those tasks through specialized agents, and keeps healthcare professionals in control of approvals and consequential actions.
 
-After hospital discharge, patients often require follow-up appointments, medication coordination, diagnostic tests and regular reminders. Managing these activities manually can lead to missed follow-ups, delays and fragmented communication between healthcare teams.
+<p align="center">
+  <a href="https://caresync-medical-frontend.onrender.com"><strong>Live Application</strong></a> ·
+  <a href="https://caresync-medical-api.onrender.com/docs"><strong>API Documentation</strong></a> ·
+  <a href="https://github.com/Balaprasannakumartelapolu/CareSync-AI-Post-Discharge-Care-Coordination"><strong>Source Code</strong></a>
+</p>
 
-## Our Solution
+---
 
-CareSync Medical provides a centralized platform where AI agents collaborate to analyze discharge summaries, generate care plans, coordinate follow-up activities and monitor patient workflows, with human approval for important actions.
+## The Problem
 
-## Key Features
+After discharge, patients may need appointments, medication access, diagnostic tests, reminders, and follow-up reviews. These activities can be spread across teams and systems, making it difficult to track what needs attention.
 
-- **AI Discharge Analysis:** Extracts relevant information from patient discharge summaries.
-- **Automated Care Planning:** Generates structured care plans and actionable tasks.
-- **Multi-Agent Coordination:** Uses specialized AI agents for different healthcare coordination activities.
-- **Human-in-the-Loop Approval:** Allows authorized staff to review and approve important actions.
-- **Appointment Coordination:** Prepares and tracks follow-up appointment requests.
-- **Medication Coordination:** Checks medicine availability.
-- **Diagnostic Tracking:** Monitors recommended diagnostic activities.
-- **Smart Reminders:** Prepares and tracks patient follow-up reminders.
-- **Escalation and Monitoring:** Identifies overdue tasks and coordination issues.
-- **Reports and Agent Logs:** Provides workflow visibility and activity tracking.
+## The Solution
 
-## AI Agents
+CareSync provides one workspace for patient records, discharge analysis, care plans, human approvals, coordination tasks, agent activity, and patient reports.
+
+## How It Works
+
+1. **Select a patient** and submit the discharge summary.
+2. **Extract instructions** and identify follow-up requirements.
+3. **Generate a care plan** with structured tasks.
+4. **Review the plan** and approve or reject it through the human-approval step.
+5. **Process approved tasks** through the relevant coordination agents.
+6. **Monitor progress** through task records, agent activity, and reports.
+
+## Core Modules
+
+| Module | Purpose |
+|---|---|
+| **Patients** | Maintain patient profiles and records. |
+| **Discharge Analysis** | Turn discharge summaries into structured follow-up information. |
+| **Care Plans** | Organize recommended follow-up tasks and priorities. |
+| **Human Approvals** | Let authorized staff review and decide on proposed care plans. |
+| **Appointments** | Track appointment-related coordination. |
+| **Medications** | Track medication-access coordination. |
+| **Diagnostics** | Track recommended diagnostic tests. |
+| **Reminders** | Organize reminders and follow-up actions. |
+| **Agent Activity** | Show agent operations, outcomes, and failures. |
+| **Reports** | Summarize workflow status, care tasks, and agent operations. |
+
+## Multi-Agent System
+
+CareSync uses specialized agents coordinated through a central workflow.
 
 | Agent | Responsibility |
 |---|---|
-| Discharge Agent | Analyzes discharge summaries. |
-| Care Planning Agent | Generates care plans and tasks. |
-| Appointment Agent | Coordinates appointments. |
-| Medication Agent | Checks medicine availability. |
-| Diagnostic Agent | Tracks diagnostic tests. |
-| Reminder Agent | Manages follow-up reminders. |
-| Reporting Agent | Generates reports. |
-| Department Coordination Agent | Supports department coordination. |
-| Escalation Agent | Identifies unresolved tasks. |
-| Department Performance Agent | Monitors department performance. |
+| **Discharge Intelligence Agent** | Extracts diagnoses, instructions, and follow-up information from discharge text. |
+| **Care Planning Agent** | Converts extracted information into structured care tasks. |
+| **Appointment Agent** | Handles appointment-related coordination tasks. |
+| **Medication Agent** | Handles medication-access coordination tasks. |
+| **Diagnostic Agent** | Handles diagnostic-test coordination tasks. |
+| **Reminder Agent** | Handles reminder and follow-up tasks. |
+| **Department Coordination Agent** | Supports coordination across hospital departments. |
+| **Escalation Agent** | Identifies tasks that may require escalation. |
+| **Department Performance Agent** | Produces department-level performance summaries. |
+| **Reporting Agent** | Generates patient-care reports. |
+| **Verification Agent** | Supports workflow and action verification. |
 
-A central **AI Orchestrator** coordinates these agents and manages their workflows.
+## Application Screenshots
+
+### Hospital Dashboard
+Overview of patient records, care workflows, appointments, and agent activity.
+
+![CareSync dashboard](assets/dashboard.jpg)
+
+### Discharge Analysis and Care Plan
+Discharge information is converted into reviewable follow-up tasks.
+
+![Generated care plan](assets/workflow.jpg)
+
+### Human Approval
+Authorized staff review the proposed care plan before approved tasks are processed.
+
+![Human approvals](assets/approvals.jpg)
+
+### Agent Activity
+Recorded agent operations and their execution status are available for monitoring.
+
+![Agent activity](assets/agent-activity.jpg)
+
+### Patient Report
+A consolidated view of workflow progress, care-task status, and agent operations.
+
+![Patient report](assets/reports.jpg)
 
 ## Technology Stack
 
-- **Frontend:** React.js, Vite, Tailwind CSS
+- **Frontend:** React, Vite, Tailwind CSS
 - **Backend:** Python, FastAPI
-- **AI:** Google Gemini API
-- **Database:** PostgreSQL, SQLite
+- **Database:** PostgreSQL in deployment; SQLite for local development
 - **ORM:** SQLAlchemy
-- **Authentication:** JWT, Argon2
 - **Deployment:** Render
-- **Version Control:** Git, GitHub
 
-## Architecture
+## Live Services
 
-```mermaid
-flowchart TD
-    A[Hospital Staff] --> B[CareSync Medical]
-    B --> C[FastAPI Backend]
-    C --> D[AI Orchestrator]
-    D --> E[Discharge Agent]
-    E --> F[Care Planning Agent]
-    F --> G[Specialized AI Agents]
-    G --> H[Care Coordination Tasks]
-    H --> I[Human Approval]
-    I --> J[Workflow Execution]
-    J --> K[(Database)]
-    J --> L[Reports and Monitoring]
-```
-
-## Live Application
-
-- **Frontend:** https://caresync-medical-frontend.onrender.com
-- **Backend API:** https://caresync-medical-api.onrender.com
-- **API Documentation:** https://caresync-medical-api.onrender.com/docs
+| Service | Link |
+|---|---|
+| Web application | https://caresync-medical-frontend.onrender.com |
+| Backend API | https://caresync-medical-api.onrender.com |
+| API documentation | https://caresync-medical-api.onrender.com/docs |
+| Backend health | https://caresync-medical-api.onrender.com/health |
 
 ## Run Locally
 
-**1. Clone the repository**
-
-```bash
-git clone https://github.com/Balaprasannakumartelapolu/CareSync-AI-Post-Discharge-Care-Coordination.git
-cd CareSync-AI-Post-Discharge-Care-Coordination
-```
-
-**2. Start the backend**
+### 1. Backend
 
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\activate
+```
+
+Activate the environment and install dependencies:
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Configure the backend `.env` file with the required database, Gemini API and security settings.
+The API runs at `http://127.0.0.1:8000`.
 
-**3. Start the frontend**
+### 2. Frontend
+
+Open a second terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+Create `frontend/.env`:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Configure `VITE_API_BASE_URL=http://127.0.0.1:8000` in the frontend `.env` file.
+The web application runs at `http://localhost:5173`.
 
-## Safety and Human Oversight
+## Safety and Scope
 
-CareSync Medical supports healthcare coordination and does not replace medical professionals. Important actions require appropriate human oversight. Appointment, pharmacy inventory and notification workflows in the demonstration may use simulated data and are not representations of live external integrations.
+CareSync is a **care-coordination support system**, not a diagnostic or prescribing tool. It does not replace clinical judgment. Authorized healthcare professionals must review care plans and approve consequential actions. Appointment, medication, diagnostic, and reminder actions may be represented as simulated or tracked coordination tasks; a recorded agent operation does not necessarily mean an external service was booked or completed.
 
-## Future Scope
-
-- Hospital information system integration.
-- Real-time pharmacy inventory connectivity.
-- Live appointment booking.
-- Secure multi-hospital data management.
-- Advanced predictive analytics and patient monitoring.
-
-## Project Information
-
-**Project Name:** CareSync Medical  
-**Developer:** Balaprasanna Kumar Telapolu  
-**Category:** Agentic AI in Healthcare  
-**Repository:** [GitHub Repository](https://github.com/Balaprasannakumartelapolu/CareSync-AI-Post-Discharge-Care-Coordination)
-
-**Better coordination. Connected care. Supported recovery.**
+Use synthetic patient information for demonstrations. Do not enter identifiable patient health information into the public demo.
